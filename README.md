@@ -1,57 +1,47 @@
-# Image-Measurer: Interactive Distance Measurement on Images
+<p align="center">
+  <img src="docs/floor-plan.webp" width="88%" alt="A floor plan open in Image Measurer. The front door is the reference line, and three green lines show the size of the rooms in metres.">
+</p>
 
-![License](https://img.shields.io/badge/license-MIT-blue.svg)
+# Image Measurer
 
-Image-Measurer is a sophisticated Python application that enables users to interactively measure distances on an image. It uses the PyQt5 library to provide an intuitive and user-friendly interface for drawing lines and making measurements, with the option to save your work as an image file.
+**Measure real distances on any picture.**
 
-## Key Features
+Draw a line along something whose size you know and type that size. From then on, every line you draw is measured in the same unit. In the plan above, the front door is 0.9 m wide, so the living room turns out to be 3.92 m.
 
-- **Interactive Measurements:** Draw lines directly on the image to measure distances.
-- **Real-World Scaling:** Calibrate your measurements by providing a real-world reference distance.
-- **Zooming and Panning:** Use the mouse wheel to zoom in and out of the image, and the right mouse button to pan.
-- **Save Your Work:** Save your measurements as a PNG, JPEG, or other image format.
+It suits floor plans, maps, technical drawings, microscope images, and photos taken straight on.
 
-## Prerequisites
+## Quick start
 
-To use Image-Measurer, you'll need the following:
+With Python 3.8 or newer:
 
-- Python 3.8 or later
-- PyQt5
-- numpy
+```bash
+git clone https://github.com/ozgurural/image-measurer.git
+cd image-measurer
+pip install PyQt5 numpy
+python image_measurer.py
+```
 
-## Installation
+No picture at hand? Try the plan above: [`docs/plan.png`](docs/plan.png).
 
-1. Install the necessary Python packages using pip:
+## How to measure
 
-    ```bash
-    pip install PyQt5 numpy
-    ```
+1. **Open** an image with `Ctrl+O` (`Cmd+O` on a Mac).
+2. **Set the scale.** Click the two ends of something you know, such as a door or a scale bar, and type its length.
+3. **Measure.** Click the two ends of anything else. Its length appears next to the second point, in the unit you typed.
+4. **Save** the picture with your lines on it with `Ctrl+S`.
 
-2. Clone this repository to your local machine:
+| To | Do this |
+| --- | --- |
+| Zoom | Turn the mouse wheel |
+| Move the picture | Drag it with the right mouse button |
+| Change the scale | Open the image again |
 
-    ```bash
-    git clone https://github.com/ozgurural/image-measurer.git
-    ```
+## Good to know
 
-## Usage
+Everything you measure has to lie as far from the camera as the reference does. On a photo taken at an angle, lengths come out wrong.
 
-1. Navigate to the cloned repository:
-
-    ```bash
-    cd image-measurer
-    ```
-
-2. Run the program:
-
-    ```bash
-    python image_measurer.py
-    ```
-
-Once the application is running, use the "File" menu to open an image. You can then click on the image to begin measuring distances.
-
-## Contributing
-
-We welcome contributions! If you find a bug, have a feature request, or just want to improve Image-Measurer, feel free to open an issue or make a pull request.
+Found a problem, or missing something? [Open an issue](https://github.com/ozgurural/image-measurer/issues).
 
 ## License
-This project is licensed under the terms of the MIT license.
+
+[MIT](LICENSE)

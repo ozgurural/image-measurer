@@ -1,6 +1,6 @@
 import sys
 from PyQt5.QtWidgets import QApplication, QGraphicsView, QGraphicsScene, QMainWindow, QFileDialog, QAction, QInputDialog, QStatusBar, QToolBar, QMessageBox, QTextBrowser
-from PyQt5.QtGui import QPixmap, QPainter, QPen, QFont, QIcon, QImage
+from PyQt5.QtGui import QPixmap, QPainter, QPen, QFont, QImage
 from PyQt5.QtCore import QPointF, Qt, QRectF
 import numpy as np
 
@@ -48,18 +48,24 @@ class ImageWithMouseControl(QGraphicsView):
 
     def drawMeasurement(self):
         point1, point2 = self.points[:2]
-        line = self.scene.addLine(point1.x(), point1.y(), point2.x(), point2.y(), self.linePen)
+        self.points.clear()
         distance = np.sqrt((point1.x() - point2.x())**2 + (point1.y() - point2.y())**2)
+        if distance == 0:  # the same point twice is not a line
+            return
+        line = self.scene.addLine(point1.x(), point1.y(), point2.x(), point2.y(), self.linePen)
 
         if self.reference is None:
-            self.reference = distance
-            self.real_world_distance, ok = QInputDialog.getDouble(self, 'Real World Distance', 'Enter the real world distance for the reference:')
+            real_world_distance, ok = QInputDialog.getDouble(
+                self, 'Real World Distance', 'Enter the real world distance for the reference:', min=0, decimals=4)
+            if not ok or real_world_distance == 0:  # cancelled: the next line is the reference
+                self.scene.removeItem(line)
+                return
+            self.reference, self.real_world_distance = distance, real_world_distance
         else:
             real_distance = round((distance / self.reference) * self.real_world_distance, 4)
-            text = self.scene.addText(str(real_distance), QFont('Arial', 10))
+            text = self.scene.addText(str(real_distance), QFont('Arial', 14))
             text.setPos(point2)
             text.setDefaultTextColor(Qt.white)
-        self.points.clear()
 
     def wheelEvent(self, event):
         factor = 1.25 if event.angleDelta().y() > 0 else 0.8
@@ -109,19 +115,19 @@ class MainWindow(QMainWindow):
         menubar = self.menuBar()
         fileMenu = menubar.addMenu('File')
 
-        openAction = QAction(QIcon('open_icon.png'), 'Open', self)
+        openAction = QAction('Open', self)
         openAction.setShortcut('Ctrl+O')
         openAction.triggered.connect(self.openImage)
         openAction.setStatusTip('Open Image')
         fileMenu.addAction(openAction)
 
-        saveAction = QAction(QIcon('save_icon.png'), 'Save', self)
+        saveAction = QAction('Save', self)
         saveAction.setShortcut('Ctrl+S')
         saveAction.triggered.connect(self.saveImage)
         saveAction.setStatusTip('Save Image')
         fileMenu.addAction(saveAction)
 
-        exitAction = QAction(QIcon('exit_icon.png'), 'Exit', self)
+        exitAction = QAction('Exit', self)
         exitAction.setShortcut('Ctrl+Q')
         exitAction.triggered.connect(QApplication.instance().quit)
         exitAction.setStatusTip('Exit Application')
@@ -137,7 +143,7 @@ class MainWindow(QMainWindow):
 
         # Add 'About' menu
         helpMenu = self.menuBar().addMenu('Help')
-        aboutAction = QAction(QIcon('about_icon.png'), 'About', self)
+        aboutAction = QAction('About', self)
         aboutAction.triggered.connect(self.showAboutInfo)
         helpMenu.addAction(aboutAction)
 
